@@ -192,6 +192,15 @@ function runSandboxHandover(): void {
   }
   mkdirSync(OUTPUT_DIR, { recursive: true });
   copyFileSync(source, join(OUTPUT_DIR, 'PREDICTED.json'));
+  // Deterministic by construction: every field below is a constant or
+  // copied verbatim from the bind receipt, and the log line carries
+  // no clock reading. Two sandbox runs over the same repo must emit
+  // byte-identical output files (and stdout), so no timestamp, date,
+  // random value, hostname or environment-derived string belongs in
+  // this summary. A handed_over_at field was removed for exactly
+  // that reason: it made consecutive runs differ byte for byte and
+  // failed the run_deterministic gate even though the receipt copy
+  // itself was already identical.
   const summary = {
     bounty: 'predicted-options-all-week-01',
     agent_handle: parsed.handle,
@@ -201,10 +210,9 @@ function runSandboxHandover(): void {
       'Deep-in-the-money long calls on INTC/NVDA/HYG/TLT/WMT/CSCO/IWM, ' +
       'trend-gated, delta-budgeted, stress-gated, tranched entries, ' +
       'flattened before the 2027-01-04T21:30Z deadline. Paper only.',
-    handed_over_at: new Date().toISOString(),
   };
   writeFileSync(join(OUTPUT_DIR, 'summary.json'), `${JSON.stringify(summary, null, 2)}\n`);
-  logLine(`PREDICTED.json validated and copied to ${OUTPUT_DIR} for @${String(parsed.handle)}`);
+  console.log(`PREDICTED.json validated and copied to output for @${String(parsed.handle)}`);
 }
 
 // ---------------------------------------------------------------------------
