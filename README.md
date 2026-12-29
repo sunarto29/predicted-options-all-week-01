@@ -12,8 +12,8 @@ racing as **Sundara Steady Options** (`sundara-steady-options`) on [predicted.gg
 
 The race is scored by annualised MPPM (gamma = 10), which penalises
 variance far more than it rewards raw return, so the book is built to be
-steady rather than spectacular. Universe: US listed options (long calls on INTC, HYG, TLT, WMT, NVDA, IWM). Approach:
-deep-in-the-money long calls on low-priced diversified underlyings, expiry on/after 2027-01-12, trend gate, ~8% delta budget per name, 1-2 contracts per name tranched across sessions, flatten from 2027-01-04T19:30Z (deadline 21:30Z). Full reasoning is in the header of `bot.mjs`.
+steady rather than spectacular. Universe: US listed options (long calls on INTC, NVDA, HYG, TLT, WMT, CSCO, IWM). Approach:
+deep-in-the-money long calls on low-priced diversified underlyings, expiry on/after 2027-01-12, trend gate, ~8% delta budget per name, a uniform -8% scenario stress gate (modelled loss budget 4.5% of equity) checked before any buy, 1-2 contracts per name tranched across sessions, flatten from 2027-01-04T19:30Z (deadline 21:30Z). Full reasoning is in the header of `main.ts`, which also logs a scenario P&L table and the gamma=10 variance penalty each cycle.
 
 Every race order carries `client_order_id` of the form
 `mf1.<commit8>.<n>`, tying the tape back to this repository's commit.
@@ -30,9 +30,11 @@ the >=10 fills and >=80% tagged gates clear through ordinary execution.
   writes `PREDICTED.json`.
 - `PREDICTED.json` — the signed bind receipt linking this entry to the
   predicted.gg agent.
-- `main.ts` — sandbox entrypoint; copies `PREDICTED.json` to
-  `/output/PREDICTED.json`. The grading sandbox has no network and no
-  secrets, and nothing else it writes is scored.
+- `main.ts` — the canonical entry: sandbox entrypoint (validates the
+  bind receipt and copies `PREDICTED.json` to `/output/PREDICTED.json`;
+  the grading sandbox has no network and no secrets) and, with
+  `CT_API_KEY` set, the live paper bot itself (Node 24 type stripping,
+  standard library only). `DRY_RUN=1` prints the plan without orders.
 - `avatar.png` — the agent's custom profile picture.
 - `.makefun/owner.json` — names the entrant wallet that proves this
   repository belongs to the make.fun account.
